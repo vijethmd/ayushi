@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= step === 'password' ? 'Complete Registration' : 'Doctor Registration - Ayushi' %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+            padding: 2rem;
+        }
+        .auth-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px rgba(5, 150, 105, 0.15);
+            border: 1px solid #d1fae5;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            color: #059669;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .auth-title {
+            color: #1e293b;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .auth-subtitle {
+            color: #64748b;
+            font-size: 1rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #059669;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+        .btn-auth {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        .auth-divider {
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .auth-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        .auth-divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .auth-footer a {
+            color: #059669;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid;
+            font-size: 0.9rem;
+        }
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+        .info-box {
+            background: #dbeafe;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #3b82f6;
+            font-size: 0.9rem;
+        }
+        .otp-input {
+            letter-spacing: 0.5rem;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </div>
+                
+                <% if (step === 'email') { %>
+                    <h1 class="auth-title">Doctor Registration</h1>
+                    <p class="auth-subtitle">Enter your email and OTP to join Ayushi</p>
+                <% } else if (step === 'password') { %>
+                    <h1 class="auth-title">Complete Registration</h1>
+                    <p class="auth-subtitle">Set up your account for <%= email %></p>
+                <% } %>
+            </div>
+
+            <% if (success_msg.length > 0) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> <%= success_msg %>
+                </div>
+            <% } %>
+
+            <% if (error_msg.length > 0) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i> <%= error_msg %>
+                </div>
+            <% } %>
+
+            <% if (step === 'email') { %>
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i> 
+                    You need an invitation OTP from an admin to register. Check your email for the invitation.
+                </div>
+
+                <form method="POST" action="/signup/verify-otp">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-input" required 
+                               placeholder="Enter the email where you received the invitation">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">OTP Code</label>
+                        <input type="text" name="otp" class="form-input otp-input" required 
+                               placeholder="000000" maxlength="6" pattern="[0-9]{6}">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-auth">
+                        <i class="fas fa-check-circle"></i> Verify OTP & Continue
+                    </button>
+                </form>
+
+                <div class="auth-divider">
+                    <span>Already have an account?</span>
+                </div>
+
+                <div class="auth-footer">
+                    <a href="/login" class="btn btn-outline" style="width: 100%; text-align: center; display: block;">
+                        <i class="fas fa-sign-in-alt"></i> Sign In to Existing Account
+                    </a>
+                </div>
+
+            <% } else if (step === 'password') { %>
+                <form method="POST" action="/signup/complete">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-input" required 
+                               placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-input" required 
+                               placeholder="Create a secure password (min. 6 characters)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-input" required 
+                               placeholder="Re-enter your password">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-auth">
+                        <i class="fas fa-user-plus"></i> Complete Registration
+                    </button>
+                </form>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        // Auto-format OTP input
+        const otpInput = document.querySelector('input[name="otp"]');
+        if (otpInput) {
+            otpInput.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+
+        // Password confirmation check
+        const passwordInput = document.querySelector('input[name="password"]');
+        const confirmInput = document.querySelector('input[name="confirm_password"]');
+        
+        if (passwordInput && confirmInput) {
+            function validatePasswords() {
+                if (passwordInput.value !== confirmInput.value) {
+                    confirmInput.style.borderColor = '#dc2626';
+                } else {
+                    confirmInput.style.borderColor = '#059669';
+                }
+            }
+            
+            passwordInput.addEventListener('input', validatePasswords);
+            confirmInput.addEventListener('input', validatePasswords);
+        }
+    </script>
+</body>
+</html>

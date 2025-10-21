@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invite Doctor - Ayushi Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-container {
+            margin-top: 100px;
+            max-width: 600px;
+        }
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+        }
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #059669;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-radius: 1.5rem;
+            border: 1px solid #d1fae5;
+        }
+        .info-box {
+            background: #dbeafe;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/admin" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi Admin
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Admin: <%= user.name %></span>
+                    <a href="/admin/doctors" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Doctors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container admin-container">
+        <div class="page-header">
+            <h1 style="color: #059669; margin-bottom: 0.5rem;">Invite New Doctor</h1>
+            <p style="color: #64748b; margin: 0;">Send an invitation to join Ayushi Ayurvedic Platform</p>
+        </div>
+
+        <% if (error_msg.length > 0) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i> <%= error_msg %>
+            </div>
+        <% } %>
+
+        <div class="info-box">
+            <h4 style="color: #1e40af; margin-bottom: 0.5rem;"><i class="fas fa-info-circle"></i> How it works:</h4>
+            <p style="color: #374151; margin: 0; font-size: 0.9rem;">
+                1. Enter the doctor's email address<br>
+                2. An OTP will be generated and sent to their email<br>
+                3. The doctor uses the OTP to complete registration<br>
+                4. Invitation expires in 24 hours
+            </p>
+        </div>
+
+        <div class="form-container">
+            <form method="POST" action="/admin/doctors/invite">
+                <div class="form-group">
+                    <label class="form-label">Doctor's Email Address</label>
+                    <input type="email" name="email" class="form-input" required 
+                           placeholder="Enter the doctor's professional email address">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    <i class="fas fa-paper-plane"></i> Send Invitation
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Medicine - Ayushi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-container {
+            margin-top: 100px;
+            max-width: 600px;
+        }
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+        }
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: #059669;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-radius: 1.5rem;
+            border: 1px solid #d1fae5;
+        }
+        .info-text {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Dr. <%= user.name %></span>
+                    <a href="javascript:history.back()" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container admin-container">
+        <div class="page-header">
+            <h1 style="color: #059669; margin-bottom: 0.5rem;">Add Medicine Record</h1>
+            <p style="color: #64748b; margin: 0;">Document Ayurvedic medicine prescription and patient response</p>
+        </div>
+
+        <% if (error_msg.length > 0) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i> <%= error_msg %>
+            </div>
+        <% } %>
+
+        <div class="form-container">
+            <form method="POST" action="/medicine/add">
+                <input type="hidden" name="patient_id" value="<%= patientId %>">
+                
+                <div class="form-group">
+                    <label class="form-label">Medicine Name *</label>
+                    <input type="text" name="name" class="form-input" required 
+                           placeholder="Enter Ayurvedic medicine name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Dosage *</label>
+                    <input type="text" name="dosage" class="form-input" required 
+                           placeholder="e.g., 500mg twice daily, 1 tablet after meals">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Start Date *</label>
+                    <input type="date" name="start_date" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-input" 
+                           placeholder="Leave empty if treatment is ongoing">
+                    <div class="info-text">Leave empty if treatment is still ongoing</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Patient Response *</label>
+                    <textarea name="response" class="form-textarea" required 
+                              placeholder="Describe the patient's response to this medicine, including any improvements, side effects, or changes in condition..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    <i class="fas fa-pills"></i> Add Medicine Record
+                </button>
+                
+                <div class="info-text" style="text-align: center; margin-top: 1rem;">
+                    * Required fields
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set today's date as default for start date
+        document.querySelector('input[name="start_date"]').valueAsDate = new Date();
+        
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const requiredFields = this.querySelectorAll('[required]');
+            let valid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    valid = false;
+                    field.style.borderColor = '#dc2626';
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+            
+            if (!valid) {
+                e.preventDefault();
+                alert('Please fill in all required fields');
+            }
+        });
+    </script>
+</body>
+</html>

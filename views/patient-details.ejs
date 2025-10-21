@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= patient.name %> - Ayushi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .patient-header {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #d1fae5;
+        }
+        .section {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+        }
+        .medicine-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        .medicine-card:hover {
+            border-color: #10b981;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.1);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid #059669;
+        }
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .status-ongoing { 
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-cured { 
+            background: #bbf7d0;
+            color: #166534;
+            border: 1px solid #22c55e;
+        }
+        .status-left_ayurveda { 
+            background: #fecaca;
+            color: #991b1b;
+        }
+        .status-switched_allopathy { 
+            background: #fed7aa;
+            color: #9a3412;
+        }
+        .doctor-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .medical-history {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin: 1rem 0;
+            line-height: 1.6;
+            color: #374151;
+        }
+        .edit-patient-btn {
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Dr. <%= user.name %></span>
+                    <a href="/disease/<%= patient.disease_id %>" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Disease
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+        <!-- Patient Header Section -->
+        <div class="patient-header">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h1 style="color: #059669; margin-bottom: 0.5rem;"><%= patient.name %></h1>
+                    
+                    <!-- Info Grid -->
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Age</strong>
+                            <p style="margin: 0.5rem 0 0 0; color: #64748b;"><%= patient.age %> years</p>
+                        </div>
+                        <div class="info-item">
+                            <strong>Disease</strong>
+                            <p style="margin: 0.5rem 0 0 0; color: #64748b;"><%= patient.disease_name %></p>
+                        </div>
+                        <div class="info-item">
+                            <strong>Category</strong>
+                            <p style="margin: 0.5rem 0 0 0; color: #64748b;"><%= patient.category_name %></p>
+                        </div>
+                        <div class="info-item">
+                            <strong>Treating Doctor</strong>
+                            <p style="margin: 0.5rem 0 0 0;">
+                                <span class="doctor-badge">
+                                    <i class="fas fa-user-md"></i>
+                                    <%= patient.treating_doctor || patient.doctor_name %>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="info-item">
+                            <strong>Status</strong>
+                            <p style="margin: 0.5rem 0 0 0;">
+                                <span class="status-badge status-<%= patient.treatment_status %>">
+                                    <% if (patient.treatment_status === 'ongoing') { %>
+                                        ONGOING
+                                    <% } else if (patient.treatment_status === 'cured') { %>
+                                        CURED ✅
+                                    <% } else if (patient.treatment_status === 'left_ayurveda') { %>
+                                        LEFT AYURVEDA
+                                    <% } else if (patient.treatment_status === 'switched_allopathy') { %>
+                                        SWITCHED TO ALLOPATHY
+                                    <% } else { %>
+                                        <%= patient.treatment_status.replace('_', ' ').toUpperCase() %>
+                                    <% } %>
+                                </span>
+                            </p>
+                        </div>
+                        <div class="info-item">
+                            <strong>Registered On</strong>
+                            <p style="margin: 0.5rem 0 0 0; color: #64748b;">
+                                <%= new Date(patient.created_at).toLocaleDateString('en-IN') %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <a href="/medicine/add/<%= patient.id %>" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Medicine
+                    </a>
+                    <a href="/patient/edit/<%= patient.id %>" class="btn btn-outline edit-patient-btn">
+                        <i class="fas fa-edit"></i> Edit Patient
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical History Section -->
+        <div class="section">
+            <h3 style="color: #1e293b; margin-bottom: 1rem;">
+                <i class="fas fa-history"></i> Medical History
+            </h3>
+            <div class="medical-history">
+                <%= patient.history %>
+            </div>
+        </div>
+
+        <!-- Medicine History Section -->
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="color: #1e293b; margin: 0;">
+                    <i class="fas fa-pills"></i> Medicine History 
+                    <% if (medicines.length > 0) { %>
+                        <span style="color: #64748b; font-size: 1rem;">(<%= medicines.length %> records)</span>
+                    <% } %>
+                </h3>
+            </div>
+
+            <% if (medicines.length > 0) { %>
+                <div class="features-grid">
+                    <% medicines.forEach(medicine => { %>
+                        <div class="medicine-card">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                <h4 style="color: #1e293b; margin: 0; font-size: 1.2rem;">
+                                    <%= medicine.name %>
+                                </h4>
+                                <span style="font-size: 0.8rem; color: #64748b; background: #e2e8f0; padding: 0.25rem 0.5rem; border-radius: 0.5rem;">
+    <%= new Date(medicine.start_date).toLocaleDateString('en-IN') %> to 
+    <%= medicine.end_date ? new Date(medicine.end_date).toLocaleDateString('en-IN') : 'Present' %>
+</span>
+                            </div>
+                            
+                            <div style="margin-bottom: 1rem;">
+                                <p style="color: #64748b; margin: 0.5rem 0;">
+                                    <strong>Dosage:</strong> <%= medicine.dosage %>
+                                </p>
+                                <p style="color: #64748b; margin: 0.5rem 0;">
+                                    <strong>Response:</strong> 
+                                    <span style="color: #374151;">
+                                        <%= medicine.response %>
+                                    </span>
+                                </p>
+                                <% if (medicine.prescribed_by) { %>
+                                    <p style="color: #64748b; margin: 0.5rem 0;">
+                                        <strong>Prescribed by:</strong> 
+                                        <span style="color: #059669; font-weight: 600;">
+                                            <%= medicine.prescribed_by %>
+                                        </span>
+                                    </p>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div style="text-align: center; padding: 2rem; background: #f8fafc; border-radius: 1rem; border: 2px dashed #d1fae5;">
+                    <i class="fas fa-pills" style="font-size: 3rem; color: #d1fae5; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #64748b; margin-bottom: 0.5rem;">No Medicine Records</h4>
+                    <p style="color: #94a3b8;">No medicines have been prescribed for this patient yet.</p>
+                    <a href="/medicine/add/<%= patient.id %>" class="btn btn-primary" style="margin-top: 1rem;">
+                        <i class="fas fa-plus"></i> Add First Medicine
+                    </a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>

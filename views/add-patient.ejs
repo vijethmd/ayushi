@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Patient - Ayushi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+        }
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #d1fae5;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Dr. <%= user.name %></span>
+                    <a href="/disease/<%= diseaseId %>" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px; max-width: 600px;">
+        <div class="page-header">
+            <h1 style="color: #059669; margin-bottom: 0.5rem;">Add New Patient</h1>
+            <p style="color: #64748b; margin: 0;">Enter patient details to start tracking Ayurvedic treatment</p>
+        </div>
+        
+        <form method="POST" action="/patient/add" class="form-container">
+            <input type="hidden" name="disease_id" value="<%= diseaseId %>">
+            
+            <div class="form-group">
+                <label class="form-label">Patient Name</label>
+                <input type="text" name="name" class="form-input" required placeholder="Enter patient's full name">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" name="age" class="form-input" required placeholder="Enter patient's age" min="1" max="120">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Medical History</label>
+                <textarea name="history" class="form-textarea" required placeholder="Describe patient's medical history, previous treatments, and current condition..."></textarea>
+            </div>
+            
+            <!-- <div class="form-group">
+                <label class="form-label">Treatment Status</label>
+                <select name="treatment_status" class="form-select" required>
+                    <option value="">Select treatment status</option>
+                    <option value="ongoing">Ongoing Ayurvedic Treatment</option>
+                    <option value="left_ayurveda">Left Ayurveda Treatment</option>
+                    <option value="switched_allopathy">Switched to Allopathy</option>
+                </select>
+            </div> -->
+            
+            <div style="margin-bottom: 1rem;">
+    <label>Treatment Status:</label>
+    <select name="treatment_status" required style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 0.25rem;">
+        <option value="ongoing">Ongoing Ayurvedic Treatment</option>
+        <option value="cured">Cured / Treatment Completed</option>
+        <option value="left_ayurveda">Left Ayurveda Treatment</option>
+        <option value="switched_allopathy">Switched to Allopathy</option>
+    </select>
+</div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                <i class="fas fa-save"></i> Add Patient Record
+            </button>
+        </form>
+    </div>
+</body>
+</html>

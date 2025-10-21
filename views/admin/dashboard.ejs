@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Ayushi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(5, 150, 105, 0.15);
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #059669;
+            display: block;
+        }
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        .admin-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .nav-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+        .nav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2);
+            border-color: #059669;
+        }
+        .nav-icon {
+            font-size: 2rem;
+            color: #059669;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Admin: <%= user.name %></span>
+                    <a href="/dashboard" class="btn btn-outline">
+                        <i class="fas fa-user-md"></i>
+                        Doctor View
+                    </a>
+                    <a href="/logout" class="btn btn-outline">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+        <div class="admin-header">
+            <h1 style="margin-bottom: 0.5rem;">Admin Dashboard</h1>
+            <p style="opacity: 0.9; margin: 0;">Manage categories, diseases, and system announcements</p>
+        </div>
+
+        <% if (success_msg.length > 0) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> <%= success_msg %>
+            </div>
+        <% } %>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number"><%= stats.categories %></span>
+                <span class="stat-label">Disease Categories</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number"><%= stats.diseases %></span>
+                <span class="stat-label">Diseases</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number"><%= stats.doctors %></span>
+                <span class="stat-label">Registered Doctors</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number"><%= stats.patients %></span>
+                <span class="stat-label">Patient Records</span>
+            </div>
+        </div>
+
+        <div class="admin-nav">
+    <a href="/admin/categories" class="nav-card">
+        <div class="nav-icon">
+            <i class="fas fa-folder"></i>
+        </div>
+        <h3>Manage Categories</h3>
+        <p>Add, edit, or remove disease categories</p>
+    </a>
+    <a href="/admin/diseases" class="nav-card">
+        <div class="nav-icon">
+            <i class="fas fa-disease"></i>
+        </div>
+        <h3>Manage Diseases</h3>
+        <p>Add, edit, or remove diseases</p>
+    </a>
+    <a href="/admin/doctors" class="nav-card">
+        <div class="nav-icon">
+            <i class="fas fa-user-md"></i>
+        </div>
+        <h3>Manage Doctors</h3>
+        <p>Invite and manage doctor accounts</p>
+    </a>
+    <a href="/admin/notices" class="nav-card">
+        <div class="nav-icon">
+            <i class="fas fa-bullhorn"></i>
+        </div>
+        <h3>Manage Notices</h3>
+        <p>Create announcements for doctors</p>
+    </a>
+</div>
+    </div>
+</body>
+</html>

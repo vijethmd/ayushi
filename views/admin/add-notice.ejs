@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Notice - Ayushi Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-container {
+            margin-top: 100px;
+            max-width: 600px;
+        }
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+        }
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #059669;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+        .form-textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-radius: 1.5rem;
+            border: 1px solid #d1fae5;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/admin" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi Admin
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Admin: <%= user.name %></span>
+                    <a href="/admin/notices" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Notices
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container admin-container">
+        <div class="page-header">
+            <h1 style="color: #059669; margin-bottom: 0.5rem;">Add New Notice</h1>
+            <p style="color: #64748b; margin: 0;">Create an announcement for all doctors</p>
+        </div>
+
+        <% if (error_msg.length > 0) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i> <%= error_msg %>
+            </div>
+        <% } %>
+
+        <div class="form-container">
+            <form method="POST" action="/admin/notices/add">
+                <div class="form-group">
+                    <label class="form-label">Notice Title</label>
+                    <input type="text" name="title" class="form-input" required 
+                           placeholder="Enter a clear and descriptive title...">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notice Content</label>
+                    <textarea name="content" class="form-textarea" required 
+                              placeholder="Write your announcement here. This will be visible to all doctors..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                    <i class="fas fa-bullhorn"></i> Publish Notice
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= category.name %> - Ayushi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .category-header {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #d1fae5;
+        }
+        .disease-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        .disease-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(5, 150, 105, 0.15);
+            border-color: #10b981;
+        }
+        .disease-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .patient-count {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Dr. <%= user.name %></span>
+                    <a href="/dashboard" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Dashboard
+                    </a>
+                    <a href="/logout" class="btn btn-outline">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+        <div class="category-header">
+            <div style="display: flex; justify-content: between; align-items: start;">
+                <div>
+                    <h1 style="color: #059669; margin-bottom: 0.5rem;"><%= category.name %></h1>
+                    <p style="color: #64748b; margin: 0;"><%= category.description %></p>
+                </div>
+            </div>
+        </div>
+
+        <h2 style="color: #1e293b; margin-bottom: 1.5rem;">Diseases in this Category</h2>
+
+        <div class="features-grid">
+            <% diseases.forEach(disease => { %>
+                <a href="/disease/<%= disease.id %>" class="disease-card">
+                    <div class="disease-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3 style="color: #1e293b; margin-bottom: 0.5rem;"><%= disease.name %></h3>
+                    <p style="color: #64748b; margin-bottom: 1rem; line-height: 1.5;"><%= disease.description %></p>
+                    <div style="display: flex; justify-content: between; align-items: center;">
+                        <span style="color: #64748b; font-size: 0.9rem;">
+                            <i class="fas fa-users"></i> Patients
+                        </span>
+                        <span class="patient-count"><%= disease.patient_count %> patients</span>
+                    </div>
+                </a>
+            <% }); %>
+        </div>
+
+        <% if (diseases.length === 0) { %>
+            <div style="text-align: center; padding: 3rem; background: white; border-radius: 1.5rem; border: 2px dashed #d1fae5;">
+                <i class="fas fa-file-medical" style="font-size: 3rem; color: #d1fae5; margin-bottom: 1rem;"></i>
+                <h3 style="color: #64748b;">No Diseases Available</h3>
+                <p style="color: #94a3b8;">No diseases have been added to this category yet.</p>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>
