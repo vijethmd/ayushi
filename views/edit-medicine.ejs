@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Medicine - Ayushi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .edit-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin: 100px auto 2rem;
+            max-width: 800px;
+            box-shadow: 0 4px 6px rgba(5, 150, 105, 0.1);
+            border: 1px solid #d1fae5;
+        }
+        .form-header {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            border: 1px solid #d1fae5;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-leaf"></i>
+                    Ayushi
+                </a>
+                <div class="nav-links">
+                    <span style="color: #059669; font-weight: 600;">Dr. <%= user.name %></span>
+                    <a href="/disease/<%= medicine.disease_id %>" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Disease
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="edit-container">
+            <div class="form-header">
+                <h1 style="color: #059669; margin-bottom: 0.5rem;">
+                    <i class="fas fa-pills me-2"></i>Edit Medicine
+                </h1>
+                <p style="color: #64748b; margin: 0;">For patient: <strong><%= medicine.patient_name %></strong></p>
+            </div>
+
+            <% if (error_msg && error_msg.length > 0) { %>
+                <div class="alert alert-danger" style="background: #fecaca; color: #991b1b; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.5rem; border: 1px solid #fca5a5;">
+                    <i class="fas fa-exclamation-circle"></i> <%= error_msg %>
+                </div>
+            <% } %>
+            
+            <% if (success_msg && success_msg.length > 0) { %>
+                <div class="alert alert-success" style="background: #d1fae5; color: #065f46; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.5rem; border: 1px solid #a7f3d0;">
+                    <i class="fas fa-check-circle"></i> <%= success_msg %>
+                </div>
+            <% } %>
+
+            <form action="/medicine/edit/<%= medicine.id %>" method="POST">
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label for="name" class="form-label" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">Medicine Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="<%= medicine.name %>" required 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                    </div>
+
+                    <div>
+                        <label for="dosage" class="form-label" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">Dosage *</label>
+                        <input type="text" class="form-control" id="dosage" name="dosage" 
+                               value="<%= medicine.dosage %>" required 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                    </div>
+                </div>
+
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label for="start_date" class="form-label" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">Start Date *</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" 
+                               value="<%= medicine.start_date.toISOString().split('T')[0] %>" required 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                    </div>
+
+                    <div>
+                        <label for="end_date" class="form-label" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">End Date (Optional)</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" 
+                               value="<%= medicine.end_date ? medicine.end_date.toISOString().split('T')[0] : '' %>" 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="response" class="form-label" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">Patient Response *</label>
+                    <textarea class="form-control" id="response" name="response" rows="4" required 
+                              style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; resize: vertical;"><%= medicine.response %></textarea>
+                    <div style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">Describe how the patient responded to this medicine</div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.75rem 1.5rem;">
+                        <i class="fas fa-save me-1"></i>Update Medicine
+                    </button>
+                    <a href="/disease/<%= medicine.disease_id %>" class="btn btn-outline" style="padding: 0.75rem 1.5rem;">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Disease
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

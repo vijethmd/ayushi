@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const path = require("path");
 const bodyParser = require("body-parser");
 const flash = require("connect-flash");
+const geminiService = require('./gemini-service');
 require('dotenv').config();
 
 const app = express();
@@ -437,19 +438,20 @@ app.get("/category/:id", checkAuth, (req, res) => {
 });
 
 // Patients for a Disease (Show all patients to all doctors)
-app.get("/disease/:id", checkAuth, (req, res) => {
+// Patients for a Disease (Show all patients to all doctors)
+app.get("/disease/:id", checkAuth, async (req, res) => {
   const diseaseId = req.params.id;
   
   const diseaseQuery = "SELECT * FROM diseases WHERE id = ?";
   const patientsQuery = `
-    SELECT p.*, d.name as doctor_name 
+    SELECT p.*, d.name as doctor_name, p.doctor_id 
     FROM patients p 
     JOIN doctors d ON p.doctor_id = d.id 
     WHERE p.disease_id = ?
     ORDER BY p.created_at DESC
   `;
   const medicinesQuery = `
-    SELECT m.*, p.name as patient_name, dr.name as doctor_name
+    SELECT m.*, p.name as patient_name, dr.name as doctor_name, p.doctor_id
     FROM medicines m 
     JOIN patients p ON m.patient_id = p.id 
     JOIN doctors dr ON p.doctor_id = dr.id
@@ -457,28 +459,87 @@ app.get("/disease/:id", checkAuth, (req, res) => {
     ORDER BY m.start_date DESC
   `;
   
-  db.query(diseaseQuery, [diseaseId], (err, diseaseResults) => {
-    if (err) throw err;
-    
-    db.query(patientsQuery, [diseaseId], (err, patients) => {
-      if (err) throw err;
-      
-      db.query(medicinesQuery, [diseaseId], (err, medicines) => {
-        if (err) throw err;
-        
-        // Generate AI insights for all patients (not just current doctor's)
-        const aiSummary = generateAIInsights(patients, medicines);
-        
-        res.render("disease", {
-          disease: diseaseResults[0],
-          patients,
-          medicines,
-          aiSummary,
-          user: req.session.user
+  try {
+    const [diseaseResults, patients, medicines] = await Promise.all([
+      new Promise((resolve, reject) => {
+        db.query(diseaseQuery, [diseaseId], (err, results) => {
+          if (err) reject(err);
+          else resolve(results);
         });
+      }),
+      new Promise((resolve, reject) => {
+        db.query(patientsQuery, [diseaseId], (err, results) => {
+          if (err) reject(err);
+          else resolve(results);
+        });
+      }),
+      new Promise((resolve, reject) => {
+        db.query(medicinesQuery, [diseaseId], (err, results) => {
+          if (err) reject(err);
+          else resolve(results);
+        });
+      })
+    ]);
+
+    if (diseaseResults.length === 0) {
+      req.flash("error_msg", "Disease not found");
+      return res.redirect("/dashboard");
+    }
+
+    // Generate AI insights using Gemini
+    const aiSummary = await geminiService.generateDiseaseInsights(
+      diseaseResults[0].name,
+      patients,
+      medicines
+    );
+    
+    res.render("disease", {
+      disease: diseaseResults[0],
+      patients,
+      medicines,
+      aiSummary,
+      user: req.session.user
+    });
+  } catch (err) {
+    console.error('Error loading disease page:', err);
+    
+    // Fallback: load page without AI insights
+    const diseaseResults = await new Promise((resolve) => {
+      db.query(diseaseQuery, [diseaseId], (err, results) => {
+        if (err) resolve([]);
+        else resolve(results);
       });
     });
-  });
+    
+    if (diseaseResults.length === 0) {
+      req.flash("error_msg", "Disease not found");
+      return res.redirect("/dashboard");
+    }
+    
+    const patients = await new Promise((resolve) => {
+      db.query(patientsQuery, [diseaseId], (err, results) => {
+        if (err) resolve([]);
+        else resolve(results);
+      });
+    });
+    
+    const medicines = await new Promise((resolve) => {
+      db.query(medicinesQuery, [diseaseId], (err, results) => {
+        if (err) resolve([]);
+        else resolve(results);
+      });
+    });
+    
+    const aiSummary = "AI analysis is temporarily unavailable. Please check back later.";
+    
+    res.render("disease", {
+      disease: diseaseResults[0],
+      patients,
+      medicines,
+      aiSummary,
+      user: req.session.user
+    });
+  }
 });
 
 // Add Patient Form
@@ -497,6 +558,9 @@ app.post("/patient/add", checkAuth, (req, res) => {
     (err, result) => {
       if (err) throw err;
       
+      // Clear Gemini cache for this disease
+      geminiService.clearCacheForDisease(disease_id);
+      
       req.flash("success_msg", "Patient added successfully!");
       res.redirect(`/disease/${disease_id}`);
     }
@@ -513,15 +577,8 @@ app.get("/medicine/add/:patientId", checkAuth, (req, res) => {
 app.post("/medicine/add", checkAuth, (req, res) => {
   const { patient_id, name, dosage, start_date, end_date, response } = req.body;
   
-  // Validate required fields
-  if (!patient_id || !name || !dosage || !start_date || !response) {
-    req.flash("error_msg", "Patient ID, medicine name, dosage, start date, and response are required");
-    return res.redirect(`/medicine/add/${patient_id}`);
-  }
+  // ... your existing validation code ...
 
-  // Handle empty end_date (convert to null)
-  const endDateValue = end_date ? end_date : null;
-  
   db.query(
     "INSERT INTO medicines (patient_id, name, dosage, start_date, end_date, response) VALUES (?, ?, ?, ?, ?, ?)",
     [patient_id, name, dosage, start_date, endDateValue, response],
@@ -532,7 +589,7 @@ app.post("/medicine/add", checkAuth, (req, res) => {
         return res.redirect(`/medicine/add/${patient_id}`);
       }
       
-      // Get disease_id for redirect
+      // Get disease_id for redirect and cache clearing
       db.query("SELECT disease_id FROM patients WHERE id = ?", [patient_id], (err, patient) => {
         if (err) {
           console.error('Error fetching patient disease:', err);
@@ -544,6 +601,9 @@ app.post("/medicine/add", checkAuth, (req, res) => {
           req.flash("error_msg", "Medicine added but patient not found");
           return res.redirect("/dashboard");
         }
+        
+        // Clear Gemini cache for this disease
+        geminiService.clearCacheForDisease(patient[0].disease_id);
         
         req.flash("success_msg", "Medicine added successfully!");
         res.redirect(`/disease/${patient[0].disease_id}`);
@@ -1037,18 +1097,147 @@ app.get("/patient/edit/:id", checkAuth, (req, res) => {
 });
 
 // Edit Patient POST
+// Edit Patient POST - UPDATE THIS ROUTE
 app.post("/patient/edit/:id", checkAuth, (req, res) => {
   const patientId = req.params.id;
   const { name, age, history, treatment_status } = req.body;
   
-  db.query(
-    "UPDATE patients SET name = ?, age = ?, history = ?, treatment_status = ? WHERE id = ?",
-    [name, age, history, treatment_status, patientId],
-    (err, result) => {
-      if (err) throw err;
-      
-      req.flash("success_msg", "Patient updated successfully!");
-      res.redirect(`/patient/${patientId}`);
+  // First get the current disease_id to clear cache
+  db.query("SELECT disease_id FROM patients WHERE id = ?", [patientId], (err, currentPatient) => {
+    if (err) throw err;
+    
+    if (currentPatient.length === 0) {
+      req.flash("error_msg", "Patient not found");
+      return res.redirect("/dashboard");
     }
-  );
+    
+    const currentDiseaseId = currentPatient[0].disease_id;
+    
+    // Update the patient
+    db.query(
+      "UPDATE patients SET name = ?, age = ?, history = ?, treatment_status = ? WHERE id = ?",
+      [name, age, history, treatment_status, patientId],
+      (err, result) => {
+        if (err) throw err;
+        
+        // Clear Gemini cache for this disease
+        geminiService.clearCacheForDisease(currentDiseaseId);
+        
+        req.flash("success_msg", "Patient updated successfully!");
+        res.redirect(`/patient/${patientId}`);
+      }
+    );
+  });
+});
+
+// Edit Medicine Form - ADD THIS NEW ROUTE
+app.get("/medicine/edit/:id", checkAuth, (req, res) => {
+  const medicineId = req.params.id;
+  
+  const medicineQuery = `
+    SELECT m.*, p.name as patient_name, p.disease_id 
+    FROM medicines m 
+    JOIN patients p ON m.patient_id = p.id 
+    WHERE m.id = ?
+  `;
+  
+  db.query(medicineQuery, [medicineId], (err, medicineResults) => {
+    if (err) throw err;
+    
+    if (medicineResults.length === 0) {
+      req.flash("error_msg", "Medicine not found");
+      return res.redirect("/dashboard");
+    }
+    
+    res.render("edit-medicine", {
+      medicine: medicineResults[0],
+      user: req.session.user
+    });
+  });
+});
+
+// Edit Medicine POST - ADD THIS NEW ROUTE
+app.post("/medicine/edit/:id", checkAuth, (req, res) => {
+  const medicineId = req.params.id;
+  const { name, dosage, start_date, end_date, response } = req.body;
+  
+  // First get the current patient and disease info
+  const getCurrentInfoQuery = `
+    SELECT p.disease_id, m.patient_id 
+    FROM medicines m 
+    JOIN patients p ON m.patient_id = p.id 
+    WHERE m.id = ?
+  `;
+  
+  db.query(getCurrentInfoQuery, [medicineId], (err, currentInfo) => {
+    if (err) throw err;
+    
+    if (currentInfo.length === 0) {
+      req.flash("error_msg", "Medicine not found");
+      return res.redirect("/dashboard");
+    }
+    
+    const diseaseId = currentInfo[0].disease_id;
+    
+    // Handle empty end_date (convert to null)
+    const endDateValue = end_date ? end_date : null;
+    
+    // Update the medicine
+    db.query(
+      "UPDATE medicines SET name = ?, dosage = ?, start_date = ?, end_date = ?, response = ? WHERE id = ?",
+      [name, dosage, start_date, endDateValue, response, medicineId],
+      (err, result) => {
+        if (err) {
+          console.error('Error updating medicine:', err);
+          req.flash("error_msg", "Error updating medicine: " + err.message);
+          return res.redirect(`/medicine/edit/${medicineId}`);
+        }
+        
+        // Clear Gemini cache for this disease
+        geminiService.clearCacheForDisease(diseaseId);
+        
+        req.flash("success_msg", "Medicine updated successfully!");
+        res.redirect(`/disease/${diseaseId}`);
+      }
+    );
+  });
+});
+
+
+// Delete Medicine - ADD THIS NEW ROUTE
+app.post("/medicine/delete/:id", checkAuth, (req, res) => {
+  const medicineId = req.params.id;
+  
+  // First get the disease_id to clear cache
+  const getDiseaseQuery = `
+    SELECT p.disease_id 
+    FROM medicines m 
+    JOIN patients p ON m.patient_id = p.id 
+    WHERE m.id = ?
+  `;
+  
+  db.query(getDiseaseQuery, [medicineId], (err, result) => {
+    if (err) throw err;
+    
+    if (result.length === 0) {
+      req.flash("error_msg", "Medicine not found");
+      return res.redirect("/dashboard");
+    }
+    
+    const diseaseId = result[0].disease_id;
+    
+    // Delete the medicine
+    db.query("DELETE FROM medicines WHERE id = ?", [medicineId], (err, deleteResult) => {
+      if (err) {
+        req.flash("error_msg", "Error deleting medicine");
+        return res.redirect("/dashboard");
+      }
+      
+      // Clear Gemini cache for this disease
+      geminiService.clearCacheForDisease(diseaseId);
+      
+      req.flash("success_msg", "Medicine deleted successfully!");
+      res.redirect(`/disease/${diseaseId}`);
+    });
+  });
 });

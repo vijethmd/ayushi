@@ -87,6 +87,75 @@
             margin-bottom: 1.5rem;
             border: 1px solid #a7f3d0;
         }
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: translateY(-1px);
+        }
+        .btn-warning {
+            background: #d97706;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+        .btn-warning:hover {
+            background: #b45309;
+            transform: translateY(-1px);
+        }
+        .patient-actions, .medicine-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .ai-insights {
+            background: white;
+            color: #1e293b;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+        .ai-insights pre {
+            white-space: pre-wrap;
+            font-family: inherit;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            margin: 0;
+        }
+        .permission-note {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #fcd34d;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
     </style>
 </head>
 <body>
@@ -130,12 +199,20 @@
             </div>
         <% } %>
 
-        <!-- AI Summary Section -->
-        <div class="ai-summary">
-            <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                <i class="fas fa-robot"></i> AI Analysis & Insights
-            </h3>
-            <pre style="white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.6;"><%= aiSummary %></pre>
+        <!-- AI Analysis Section -->
+        <div class="section">
+            <div class="card-header" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; padding: 1rem 1.5rem; border-radius: 1rem 1rem 0 0; margin: -2rem -2rem 1.5rem -2rem;">
+                <h5 class="mb-0" style="display: flex; align-items: center;">
+                    <i class="fas fa-robot me-2"></i>AI Analysis & Recommendations
+                </h5>
+            </div>
+            <div class="ai-insights">
+                <pre><%= aiSummary %></pre>
+            </div>
+            <div class="mt-3 text-muted small" style="color: #64748b; font-size: 0.875rem;">
+                <i class="fas fa-info-circle me-1"></i>
+                Analysis powered by Gemini AI. Updates when new data is added.
+            </div>
         </div>
 
         <!-- Patients Section -->
@@ -165,13 +242,29 @@
                         <p style="color: #64748b; margin: 0.5rem 0;"><strong>Age:</strong> <%= patient.age %></p>
                         <p style="color: #64748b; margin: 0.5rem 0;"><strong>History:</strong> <%= patient.history %></p>
                         <p style="color: #64748b; margin: 0.5rem 0;"><strong>Doctor:</strong> <%= patient.doctor_name %></p>
-                        <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                        
+                        <!-- Patient Action Buttons - Only show if current doctor is the treating doctor -->
+                        <div class="patient-actions">
                             <a href="/patient/<%= patient.id %>" class="btn btn-outline btn-small">
                                 <i class="fas fa-eye"></i> Details
                             </a>
+                            <!-- Any doctor can add medicine to any patient -->
                             <a href="/medicine/add/<%= patient.id %>" class="btn btn-primary btn-small">
                                 <i class="fas fa-pills"></i> Add Medicine
                             </a>
+                            
+                            <!-- Only show Edit/Delete if current doctor created this patient -->
+                            <% const isTreatingDoctor = patient.doctor_id === user.id; %>
+                            <% if (isTreatingDoctor) { %>
+                                <a href="/patient/edit/<%= patient.id %>" class="btn btn-warning btn-small">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <form action="/patient/delete/<%= patient.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this patient?')">
+                                    <button type="submit" class="btn btn-danger btn-small">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                                <% } %>
                         </div>
                     </div>
                 <% }); %>
@@ -187,13 +280,29 @@
                         <h4 style="color: #1e293b; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
                             <span><%= medicine.name %></span>
                             <span style="font-size: 0.8rem; color: #64748b; background: #e2e8f0; padding: 0.25rem 0.5rem; border-radius: 0.5rem;">
-    <%= new Date(medicine.start_date).toLocaleDateString('en-IN') %> to 
-    <%= medicine.end_date ? new Date(medicine.end_date).toLocaleDateString('en-IN') : 'Present' %>
-</span>
+                                <%= new Date(medicine.start_date).toLocaleDateString('en-IN') %> to 
+                                <%= medicine.end_date ? new Date(medicine.end_date).toLocaleDateString('en-IN') : 'Present' %>
+                            </span>
                         </h4>
                         <p style="color: #64748b; margin: 0.25rem 0;"><strong>Patient:</strong> <%= medicine.patient_name %></p>
                         <p style="color: #64748b; margin: 0.25rem 0;"><strong>Dosage:</strong> <%= medicine.dosage %></p>
                         <p style="color: #64748b; margin: 0.25rem 0;"><strong>Response:</strong> <%= medicine.response %></p>
+                        <p style="color: #64748b; margin: 0.25rem 0;"><strong>Prescribed by:</strong> <%= medicine.doctor_name %></p>
+                        
+                        <!-- Medicine Action Buttons - Only show if current doctor prescribed this medicine -->
+                        <% const canEditMedicine = medicine.doctor_id === user.id; %>
+                        <% if (canEditMedicine) { %>
+                            <div class="medicine-actions">
+                                <a href="/medicine/edit/<%= medicine.id %>" class="btn btn-warning btn-small">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <form action="/medicine/delete/<%= medicine.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this medicine record?')">
+                                    <button type="submit" class="btn btn-danger btn-small">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        <% } %>
                     </div>
                 <% }); %>
             </div>
